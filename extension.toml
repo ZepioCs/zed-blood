@@ -1,14 +1,14 @@
 id = "blood"
 name = "Blood"
-version = "0.1.0"
+version = "0.1.1"
 schema_version = 1
 authors = ["ZepioCs"]
 description = "Blood language support: highlighting, outline, diagnostics and completion."
 repository = "https://github.com/ZepioCs/zed-blood"
 
 [grammars.blood]
-repository = "https://github.com/ZepioCs/tree-sitter-blood"
-rev = "2e519ca7f648d2561a9602c097c22ad33a484799"
+repository = "https://github.com/anomalyco/tree-sitter-blood"
+rev = "53868306130cb4039580b2d12bf9d57684f93ab8"
 
 [language_servers.blood]
 name = "Blood"

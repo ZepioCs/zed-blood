@@ -32,8 +32,9 @@ jobs:
           path: zed-blood
       - uses: actions/checkout@v7
         with:
-          repository: ZepioCs/tree-sitter-blood
-          path: tree-sitter-blood
+          repository: anomalyco/tree-sitter-blood
+          ref: 53868306130cb4039580b2d12bf9d57684f93ab8 # the `rev` in extension.toml
+          path: zed-blood/grammars/blood
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -62,7 +63,7 @@ jobs:
       - run: bun test
       - name: Compare with the compiler
         run: |
-          (cd ../../tree-sitter-blood && bun install --frozen-lockfile)
+          grep -q "$(git -C ../grammars/blood rev-parse HEAD)" ../extension.toml
           bun run verify
 
   extension:

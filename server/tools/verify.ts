@@ -1,11 +1,11 @@
 /**
  * Run after a Blood update. Checks everything here that depends on the toolchain:
- * the grammar parses the whole standard library, the methods offered for common
- * types exist according to `blood check`, and none that exist are left out.
+ * the grammar parses the standard library's declarations and fits the queries in
+ * `languages/`, the methods offered for common types exist according to `blood check`, and none that exist are left out.
  * Usage: bun run verify [GRAMMAR_FOLDER]
  */
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Kind, complete } from '../src/complete.ts';
@@ -39,9 +39,11 @@ function fitsElement(ty: string, name: string): boolean {
 }
 
 async function grammar(): Promise<string[]> {
-  const folder = resolve(process.argv[2] ?? join(import.meta.dir, '..', '..', '..', 'tree-sitter-blood'));
-  const cli = join(folder, 'node_modules', 'tree-sitter-cli', process.platform === 'win32' ? 'tree-sitter.exe' : 'tree-sitter');
-  if (!existsSync(cli)) return [`grammar: not checked, ${cli} is missing (run \`bun install\` there)`];
+  const root = join(import.meta.dir, '..', '..');
+  const folder = resolve(process.argv[2] ?? join(root, 'grammars', 'blood'));
+  const cli = join(import.meta.dir, '..', 'node_modules', 'tree-sitter-cli', process.platform === 'win32' ? 'tree-sitter.exe' : 'tree-sitter');
+  if (!existsSync(cli)) return [`grammar: not checked, ${cli} is missing (run \`bun install\`)`];
+  if (!existsSync(join(folder, 'src', 'parser.c'))) return [`grammar: not checked, clone the grammar from extension.toml to ${folder}`];
   const corpus = await mkdtemp(join(tmpdir(), 'blood-corpus-'));
   try {
     const files = await Promise.all(sources.map(async (source, i) => {
@@ -54,10 +56,18 @@ async function grammar(): Promise<string[]> {
     const summary = /Total parses: (\d+); successful parses: (\d+)/.exec(out);
     if (!summary) return [`grammar: tree-sitter gave no summary: ${err.slice(0, 300)}`];
     console.log(`grammar: ${summary[2]} of ${summary[1]} std batches parse`);
-    return [...out.matchAll(/^.*?(\d+)\.blood.*\((?:ERROR|MISSING)[^[]*\[(\d+), \d+\].*$/gm)].map((match) => {
+    // Zed drops the whole language if one query names a node the grammar does not have.
+    const queries = join(root, 'languages', 'blood');
+    const broken: string[] = [];
+    for (const name of (await readdir(queries)).filter((file) => file.endsWith('.scm'))) {
+      const query = Bun.spawn([cli, 'query', '--quiet', join(queries, name), join(corpus, '0.blood')], { cwd: folder, stdout: 'ignore', stderr: 'pipe' });
+      const [message, code] = await Promise.all([new Response(query.stderr).text(), query.exited]);
+      if (code !== 0) broken.push(`grammar: ${name} does not fit: ${message.trim().split('\n').slice(-6).join(' ').slice(0, 300)}`);
+    }
+    return [...broken, ...[...out.matchAll(/^.*?(\d+)\.blood.*\((?:ERROR|MISSING)[^[]*\[(\d+), \d+\].*$/gm)].map((match) => {
       const lines = sources[Number(match[1])]?.split('\n') ?? [];
       return `grammar: cannot parse \`${lines[Number(match[2])]?.trim() ?? '?'}\``;
-    });
+    })];
   } finally {
     await rm(corpus, { recursive: true, force: true });
   }

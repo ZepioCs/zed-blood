@@ -4,7 +4,7 @@ Support for the [Blood](https://github.com/anomalyco/blood) programming language
 
 ![Suggestions for a Vec in Zed](docs/completion.png)
 
-- **Highlighting, outline, indentation and brackets**, from [tree-sitter-blood](https://github.com/ZepioCs/tree-sitter-blood).
+- **Highlighting, outline, indentation and brackets**, from the official [tree-sitter-blood](https://github.com/anomalyco/tree-sitter-blood).
 - **Errors and everything else `blood lsp` provides**, from the language server built into Blood.
 - **Completion**: fields, methods, enum variants, types, keywords and your own names, with signatures and documentation. `blood lsp` does not have this yet, so a small second server in this repository supplies it.
 
@@ -48,7 +48,7 @@ bun run index    # reads std from the installed Blood, for the tests
 bun run build    # writes dist/server.cjs
 bun run check
 bun test
-bun run verify   # needs tree-sitter-blood next to this repository
+bun run verify   # the grammar is in grammars/blood after a dev install
 ```
 
 `verify` is the one to run after a Blood update. It checks that the grammar still parses the whole standard library and compares the methods offered for common types with what `blood check` accepts.

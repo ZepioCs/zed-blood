@@ -1,0 +1,20 @@
+id = "blood"
+name = "Blood"
+version = "0.1.0"
+schema_version = 1
+authors = ["ZepioCs"]
+description = "Blood language support: highlighting, outline, diagnostics and completion."
+repository = "https://github.com/ZepioCs/zed-blood"
+
+[grammars.blood]
+repository = "https://github.com/ZepioCs/tree-sitter-blood"
+rev = "2e519ca7f648d2561a9602c097c22ad33a484799"
+
+[language_servers.blood]
+name = "Blood"
+languages = ["Blood"]
+
+# `blood lsp` has no completion yet, so a second server supplies it.
+[language_servers.blood-completions]
+name = "Blood Completions"
+languages = ["Blood"]

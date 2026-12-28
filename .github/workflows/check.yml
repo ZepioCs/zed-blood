@@ -48,7 +48,7 @@ jobs:
           actual=$(openssl dgst -sha256 -r "$archive" | cut -d' ' -f1)
           [ -n "$expected" ] && [ "$expected" = "$actual" ]
           case "$archive" in
-            *.zip) unzip -q "$archive" ;;
+            *.zip) "$SYSTEMROOT/System32/tar.exe" -xf "$archive" ;; # no unzip on the Windows runner
             *) tar xzf "$archive" ;;
           esac
           blood=$(find "$PWD" -type f \( -name blood -o -name blood.exe \) | head -1)
